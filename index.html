@@ -38,7 +38,7 @@
             gap: 8px;
             margin-bottom: 15px;
             width: 100%;
-            max-width: 850px;
+            max-width: 900px;
             margin-left: auto;
             margin-right: auto;
         }
@@ -120,8 +120,10 @@
         button.play-btn:hover { background-color: #3498db; }
         button.step-btn { background-color: #27ae60; font-weight: bold; }
         button.step-btn:hover { background-color: #2ecc71; }
-        button.replay-btn { background-color: #f39c12; font-weight: bold; color: #fff;}
-        button.replay-btn:hover { background-color: #f1c40f; color: #333; }
+        
+        button.prev-btn { background-color: #f39c12; font-weight: bold; color: #fff;}
+        button.prev-btn:hover { background-color: #f1c40f; color: #333; }
+        
         button.reset-btn { background-color: #c0392b; font-weight: bold; }
         button.reset-btn:hover { background-color: #e74c3c; }
         button.pause-btn { background-color: #8e44ad; font-weight: bold; }
@@ -141,7 +143,7 @@
             font-size: clamp(16px, 3.5vw, 20px);
             color: #f1c40f;
             max-width: 800px;
-            margin: 0 auto 15px auto; /* เพิ่มระยะห่างด้านล่าง 15px */
+            margin: 0 auto 15px auto;
             min-height: 60px;
             line-height: 1.4;
             padding: 10px;
@@ -166,14 +168,31 @@
         <h2>GeoCraft: บทเรียนเรขาคณิต (ม.1)</h2>
         
         <div class="tabs">
-            <button id="tabConstruct" class="tab-btn active" onclick="switchTab('construct')">✏️ การสร้างเพิ่มเติม</button>
-            <button id="tabAngle" class="tab-btn" onclick="switchTab('angle')">📐 สร้างมุม 60°, 90°...</button>
-            <button id="tabLine" class="tab-btn" onclick="switchTab('line')">📏 แบ่งส่วนเส้นตรง</button>
-            <button id="tabParallel" class="tab-btn" onclick="switchTab('parallel')">🛤️ สร้างเส้นขนาน</button>
-            <button id="tabAddLine" class="tab-btn" onclick="switchTab('addline')">➕ ต่อความยาวเส้นตรง</button>
+            <button id="tabAddAngle" class="tab-btn" onclick="switchTab('addangle')">📐 บวก/ลบมุม</button>
+            <button id="tabAddLine" class="tab-btn" onclick="switchTab('addline')">➕ บวก/ลบเส้น</button>
+            <button id="tabConstruct" class="tab-btn" onclick="switchTab('construct')">✏️ สร้างพื้นฐาน</button>
+            <button id="tabAngle" class="tab-btn active" onclick="switchTab('angle')">📐 สร้างมุม 60°...</button>
+            <button id="tabLine" class="tab-btn" onclick="switchTab('line')">📏 แบ่งเส้นตรง</button>
+            <button id="tabParallel" class="tab-btn" onclick="switchTab('parallel')">🛤️ เส้นขนาน</button>
         </div>
         
-        <div id="constructControls" class="controls">
+        <div id="addAngleControls" class="controls" style="display:none;">
+            <label for="addAngleSelect" style="display:none;">เลือกรูปแบบ:</label>
+            <select id="addAngleSelect" onchange="resetToStart()">
+                <option value="a_plus_b" selected>1. การสร้างมุม a + b</option>
+                <option value="a_minus_b">2. การสร้างมุม a - b</option>
+            </select>
+        </div>
+
+        <div id="addLineControls" class="controls" style="display:none;">
+            <label for="addLineSelect" style="display:none;">เลือกรูปแบบ:</label>
+            <select id="addLineSelect" onchange="resetToStart()">
+                <option value="a_plus_b" selected>1. สร้างส่วนของเส้นตรง a + b</option>
+                <option value="a_minus_b">2. สร้างส่วนของเส้นตรง a - b</option>
+            </select>
+        </div>
+
+        <div id="constructControls" class="controls" style="display:none;">
             <label for="constructSelect" style="display:none;">เลือกการสร้าง:</label>
             <select id="constructSelect" onchange="resetToStart()">
                 <option value="copy_angle" selected>1. สร้างมุมให้เท่ากับมุมที่กำหนด</option>
@@ -183,17 +202,22 @@
             </select>
         </div>
 
-        <div id="angleControls" class="controls" style="display:none;">
+        <div id="angleControls" class="controls">
             <label for="angleSelect" style="display:none;">เลือกการสร้างมุม:</label>
             <select id="angleSelect" onchange="resetToStart()">
                 <option value="60" selected>มุม 60 องศา</option>
                 <option value="30">มุม 30 องศา</option>
                 <option value="15">มุม 15 องศา</option>
+                <option value="75">มุม 75 องศา</option>
                 <option value="90">มุม 90 องศา</option>
+                <option value="105">มุม 105 องศา</option>
+                <option value="120">มุม 120 องศา</option>
+                <option value="135">มุม 135 องศา</option>
                 <option value="45">มุม 45 องศา</option>
                 <option value="22.5">มุม 22.5 องศา</option>
             </select>
         </div>
+
         <div id="lineControls" class="controls" style="display:none;">
             <label for="divideSelect" style="display:none;">เลือกการแบ่งเส้นตรง:</label>
             <select id="divideSelect" onchange="resetToStart()">
@@ -204,18 +228,12 @@
                 <option value="6">แบ่ง 6 ส่วน</option>
             </select>
         </div>
+
         <div id="parallelControls" class="controls" style="display:none;">
             <label for="parallelSelect" style="display:none;">เทคนิคการสร้างเส้นขนาน:</label>
             <select id="parallelSelect" onchange="resetToStart()">
                 <option value="alternate" selected>1. อาศัยคุณสมบัติมุมแย้ง</option>
                 <option value="distance">2. กำหนดระยะห่าง (ระยะ m)</option>
-            </select>
-        </div>
-        <div id="addLineControls" class="controls" style="display:none;">
-            <label for="addLineSelect" style="display:none;">เลือกรูปแบบ:</label>
-            <select id="addLineSelect" onchange="resetToStart()">
-                <option value="a_plus_b" selected>สร้างส่วนของเส้นตรง a + b</option>
-                <option value="a_minus_b">สร้างส่วนของเส้นตรง a - b</option>
             </select>
         </div>
 
@@ -230,7 +248,7 @@
             <button id="playSlowBtn" class="control-btn play-btn" onclick="playContinuous(0.5)">▶ เล่นต่อเนื่อง (ช้า)</button>
             <button id="playNormalBtn" class="control-btn play-btn" onclick="playContinuous(1)">▶ เล่นต่อเนื่อง (ปกติ)</button>
             <button id="pauseBtn" class="control-btn pause-btn" onclick="togglePause()" disabled>⏸ พัก</button>
-            <button id="replayBtn" class="control-btn replay-btn" onclick="replayStep()">↺ เล่นซ้ำ</button>
+            <button id="prevBtn" class="control-btn prev-btn" onclick="prevStep()">↺ ย้อนกลับ</button>
             <button id="resetBtn" class="control-btn reset-btn" onclick="resetToStart()">⟲ เริ่มใหม่</button>
         </div>
 
@@ -246,27 +264,31 @@
         const lineControls = document.getElementById('lineControls');
         const parallelControls = document.getElementById('parallelControls');
         const addLineControls = document.getElementById('addLineControls');
+        const addAngleControls = document.getElementById('addAngleControls');
         
         const constructSelect = document.getElementById('constructSelect');
         const angleSelect = document.getElementById('angleSelect');
         const divideSelect = document.getElementById('divideSelect');
         const parallelSelect = document.getElementById('parallelSelect');
         const addLineSelect = document.getElementById('addLineSelect');
+        const addAngleSelect = document.getElementById('addAngleSelect');
         
         const tabConstruct = document.getElementById('tabConstruct');
         const tabAngle = document.getElementById('tabAngle');
         const tabLine = document.getElementById('tabLine');
         const tabParallel = document.getElementById('tabParallel');
         const tabAddLine = document.getElementById('tabAddLine');
+        const tabAddAngle = document.getElementById('tabAddAngle');
         
         const stepBtn = document.getElementById('stepBtn');
-        const replayBtn = document.getElementById('replayBtn');
+        const prevBtn = document.getElementById('prevBtn');
         const playSlowBtn = document.getElementById('playSlowBtn');
         const playNormalBtn = document.getElementById('playNormalBtn');
         const pauseBtn = document.getElementById('pauseBtn');
 
-        let currentMode = 'construct'; 
+        let currentMode = 'angle';
         let steps = [];
+        let baseSteps = [];
         let currentStepIndex = 0;
         let animationReq;
         let startTime = null;
@@ -306,12 +328,14 @@
             tabLine.classList.remove('active');
             tabParallel.classList.remove('active');
             tabAddLine.classList.remove('active');
+            tabAddAngle.classList.remove('active');
             
             constructControls.style.display = 'none';
             angleControls.style.display = 'none';
             lineControls.style.display = 'none';
             parallelControls.style.display = 'none';
             addLineControls.style.display = 'none';
+            addAngleControls.style.display = 'none';
 
             if (mode === 'construct') {
                 tabConstruct.classList.add('active');
@@ -328,6 +352,9 @@
             } else if (mode === 'addline') {
                 tabAddLine.classList.add('active');
                 addLineControls.style.display = 'flex';
+            } else if (mode === 'addangle') {
+                tabAddAngle.classList.add('active');
+                addAngleControls.style.display = 'flex';
             }
             resetToStart();
         }
@@ -366,7 +393,7 @@
             };
             const mx = (comp.x + tip.x) / 2;
             const my = (comp.y + tip.y) / 2;
-            const h = 180; 
+            const h = 130; 
             const hingeX = mx;
             const hingeY = my - h;
 
@@ -383,25 +410,252 @@
             ctx.restore();
         }
 
+        // =====================================
+        // Helper สร้างการขีดวงเวียนแบ่งครึ่งมุม
+        // =====================================
+        function addAngleBisection(stepArr, p1, p2, targetAngleDeg, labelText, customColorObj = null) {
+            const radA = targetAngleDeg * Math.PI / 180;
+            const O = {x: 400, y: 400};
+            const I = { x: O.x + 350 * Math.cos(radA), y: O.y + 350 * Math.sin(radA) };
+            const r = dist(p1, I);
+            
+            let lineColor, penColor;
+            if (customColorObj) {
+                lineColor = customColorObj.line;
+                penColor = customColorObj.pen;
+            } else {
+                lineColor = getRColor(r);
+                penColor = getPenColor(lineColor);
+            }
+            
+            const a1 = angleBetween(p1, I);
+            stepArr.push({ type: 'arc', center: p1, r: r, start: a1 - 0.35, end: a1 + 0.35, color: lineColor, penColor: penColor, duration: 800, label: labelText + ' (จากจุดแรก)' });
+            const a2 = angleBetween(p2, I);
+            stepArr.push({ type: 'arc', center: p2, r: r, start: a2 + 0.35, end: a2 - 0.35, color: lineColor, penColor: penColor, duration: 800, label: labelText + ' (จากจุดที่สอง)' });
+        }
+
+        // =====================================
+        // 1. ฟังก์ชันสร้างมุมหลัก (แก้ 90° ให้อยู่ในเฟรม 100%)
+        // =====================================
+        function generateAngleSteps(target) {
+            let s = [];
+            rColorMap = {}; nextColorIdx = 0;
+            const O = {x: 400, y: 400}; const R = 230; const P0 = {x: 630, y: 400};
+            const P180 = {x: 170, y: 400}; // จุด 180°
+            
+            s.push({ type: 'line', p1: {x: 100, y: 400}, p2: {x: 700, y: 400}, color: '#ecf0f1', duration: 1000, label: 'ลากเส้นตรงเป็นฐาน และกำหนดจุดยอดมุม O' });
+            s.push({ type: 'point', p: O, label: 'O', color: '#fff', duration: 300, labelPos: {x: -10, y: 25} });
+
+            if ([60, 30, 15, 7.5, 120].includes(target)) {
+                let mainArcColor = colorPalette[0];
+                let mainArcEnd = target === 120 ? -Math.PI - 0.15 : -Math.PI/2 - 0.2;
+                
+                s.push({ type: 'arc', center: O, r: R, start: 0.15, end: mainArcEnd, color: mainArcColor.line, penColor: mainArcColor.pen, duration: 1500, label: '1. กางวงเวียนพอสมควร ใช้จุด O เป็นศูนย์กลาง ขีดตัดเส้นฐาน' });
+                s.push({ type: 'point', p: P0, label: '0°', color: '#fff', duration: 300, labelPos: {x: 10, y: 25} });
+                
+                s.push({ type: 'arc', center: P0, r: R, start: -Math.PI + 0.2, end: -Math.PI/2 - 0.2, color: mainArcColor.line, penColor: mainArcColor.pen, duration: 1500, label: '2. ใช้จุด 0° เป็นศูนย์กลาง รัศมีเดิม ขีดตัดโค้งแรก' });
+                const P60 = {x: O.x + R*Math.cos(-Math.PI/3), y: O.y + R*Math.sin(-Math.PI/3)};
+                
+                if (target === 60) {
+                    s.push({ type: 'ray', angle: -60, color: '#ecf0f1', label: '60°', duration: 1500, labelMsg: '3. ลากเส้นผ่านจุดตัด จะได้มุม 60°' });
+                    return s;
+                }
+
+                s.push({ type: 'point', p: P60, label: '60°', color: '#fff', duration: 300, labelPos: {x: 15, y: -5} });
+
+                if (target === 120) {
+                    s.push({ type: 'arc', center: P60, r: R, start: -Math.PI - 0.3, end: -Math.PI/2 + 0.3, color: mainArcColor.line, penColor: mainArcColor.pen, duration: 1500, label: '3. ใช้จุดตัด 60° เป็นศูนย์กลาง รัศมีเดิม ขีดตัดอีกครั้ง' });
+                    const P120 = {x: O.x + R*Math.cos(-2*Math.PI/3), y: O.y + R*Math.sin(-2*Math.PI/3)};
+                    s.push({ type: 'point', p: P120, label: '120°', color: '#fff', duration: 300, labelPos: {x: -25, y: -5} });
+                    s.push({ type: 'ray', angle: -120, color: '#ecf0f1', label: '120°', duration: 1500, labelMsg: '4. ลากเส้นผ่านจุดตัด จะได้มุม 120°' });
+                    return s;
+                }
+
+                s.push({ type: 'ray', angle: -60, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นประแนว 60° เพื่อเป็นฐานอ้างอิง' });
+                
+                addAngleBisection(s, P0, P60, -30, 'แบ่งครึ่งมุม 60°');
+                if (target === 30) {
+                    s.push({ type: 'ray', angle: -30, color: '#ecf0f1', label: '30°', duration: 1500, labelMsg: 'ลากเส้นผ่านรอยตัด จะได้มุม 30°' });
+                    return s;
+                }
+                s.push({ type: 'ray', angle: -30, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นประแนว 30° เพื่อเป็นฐานอ้างอิง' });
+                
+                const P30 = {x: O.x + R*Math.cos(-Math.PI/6), y: O.y + R*Math.sin(-Math.PI/6)};
+                addAngleBisection(s, P0, P30, -15, 'แบ่งครึ่งมุม 30°');
+                if (target === 15) {
+                    s.push({ type: 'ray', angle: -15, color: '#ecf0f1', label: '15°', duration: 1500, labelMsg: 'ลากเส้นผ่านรอยตัด จะได้มุม 15°' });
+                    return s;
+                }
+                s.push({ type: 'ray', angle: -15, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นประแนว 15° เพื่อเป็นฐานอ้างอิง' });
+                
+                const P15 = {x: O.x + R*Math.cos(-Math.PI/12), y: O.y + R*Math.sin(-Math.PI/12)};
+                addAngleBisection(s, P0, P15, -7.5, 'แบ่งครึ่งมุม 15°');
+                s.push({ type: 'ray', angle: -7.5, color: '#ecf0f1', label: '7.5°', duration: 1500, labelMsg: 'ลากเส้นผ่านรอยตัด จะได้มุม 7.5°' });
+
+            } 
+            else { 
+                // ครอบคลุม 90, 75, 105, 135, 45, 22.5 ใช้ฐานแบบเดียวกันเพื่อป้องกันเส้นหลุดจอ
+                let mainArcColor = colorPalette[0]; // สีฟ้า
+                
+                s.push({ type: 'arc', center: O, r: R, start: 0.15, end: -Math.PI - 0.15, color: mainArcColor.line, penColor: mainArcColor.pen, duration: 2000, label: '1. กางวงเวียนขีดเส้นครึ่งวงกลมสีฟ้า' });
+                s.push({ type: 'point', p: P0, label: '0°', color: '#fff', duration: 300, labelPos: {x: 10, y: 25} });
+                s.push({ type: 'point', p: P180, label: '180°', color: '#fff', duration: 300, labelPos: {x: -20, y: 25} });
+                
+                s.push({ type: 'arc', center: P0, r: R, start: -Math.PI + 0.2, end: -Math.PI/2 - 0.2, color: mainArcColor.line, penColor: mainArcColor.pen, duration: 1200, label: '2. ใช้จุด 0° เป็นศูนย์กลาง ขีดตัดโค้งหลัก ได้รอยตัดมุม 60°' });
+                const P60 = {x: O.x + R*Math.cos(-Math.PI/3), y: O.y + R*Math.sin(-Math.PI/3)};
+                s.push({ type: 'point', p: P60, label: '60°', color: '#fff', duration: 300, labelPos: {x: 15, y: -5} });
+                
+                s.push({ type: 'arc', center: P60, r: R, start: -Math.PI - 0.2, end: -Math.PI/2 + 0.2, color: mainArcColor.line, penColor: mainArcColor.pen, duration: 1200, label: '3. ใช้จุด 60° เป็นศูนย์กลาง ขีดตัดอีกครั้ง ได้รอยตัดมุม 120°' });
+                const P120 = {x: O.x + R*Math.cos(-2*Math.PI/3), y: O.y + R*Math.sin(-2*Math.PI/3)};
+                s.push({ type: 'point', p: P120, label: '120°', color: '#fff', duration: 300, labelPos: {x: -25, y: -5} });
+
+                let orangeColor = colorPalette[1]; // สีส้ม
+                let R_orange = 160; // ลดรัศมีเพื่อให้อยู่ในจอ 100%
+                
+                let M90 = {x: O.x, y: O.y - R*Math.sqrt(3)/2}; 
+                let h90 = Math.sqrt(R_orange*R_orange - Math.pow(R/2, 2));
+                const P90_intersect = {x: O.x, y: M90.y - h90}; 
+
+                let angOrange1 = angleBetween(P60, P90_intersect);
+                let angOrange2 = angleBetween(P120, P90_intersect);
+
+                s.push({ type: 'arc', center: P60, r: R_orange, start: angOrange1 - 0.4, end: angOrange1 + 0.4, color: orangeColor.line, penColor: orangeColor.pen, duration: 1000, label: '4. สร้างมุม 90°: ใช้จุด 60° และ 120° กางวงเวียนรัศมีเท่ากันขีดตัดกัน' });
+                s.push({ type: 'arc', center: P120, r: R_orange, start: angOrange2 + 0.4, end: angOrange2 - 0.4, color: orangeColor.line, penColor: orangeColor.pen, duration: 1000, label: '' });
+                s.push({ type: 'point', p: P90_intersect, label: '', color: orangeColor.line, duration: 300, labelPos: {x: 15, y: -10} });
+                
+                const P90_arc = {x: O.x, y: O.y - R};
+
+                if (target === 90) {
+                    s.push({ type: 'ray', angle: -90, color: '#ecf0f1', label: '90°', duration: 1500, labelMsg: '5. ลากเส้นผ่านรอยตัดสีส้ม จะได้มุม 90° พอดี' });
+                    return s;
+                }
+
+                s.push({ type: 'ray', angle: -90, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: '5. ลากเส้นประแนว 90° เพื่อหาจุดตัดบนเส้นครึ่งวงกลมสีฟ้า' });
+                s.push({ type: 'point', p: P90_arc, label: '90°', color: '#fff', duration: 300, labelPos: {x: -5, y: -15} });
+
+                let purpleColor = colorPalette[2]; // สีม่วง
+                
+                if (target === 75) {
+                    s.push({ type: 'ray', angle: -60, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'ลากเส้นประแนว 60° เพื่อใช้เป็นฐานประกอบ' });
+                    addAngleBisection(s, P60, P90_arc, -75, '6. แบ่งครึ่งมุมระหว่าง 60° กับ 90°', purpleColor);
+                    s.push({ type: 'ray', angle: -75, color: '#ecf0f1', label: '75°', duration: 1500, labelMsg: '7. ลากเส้นผ่านรอยตัด จะได้มุม 75° สมบูรณ์!' });
+                } else if (target === 105) {
+                    s.push({ type: 'ray', angle: -120, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'ลากเส้นประแนว 120° เพื่อใช้เป็นฐานประกอบ' });
+                    addAngleBisection(s, P90_arc, P120, -105, '6. แบ่งครึ่งมุมระหว่าง 90° กับ 120°', purpleColor);
+                    s.push({ type: 'ray', angle: -105, color: '#ecf0f1', label: '105°', duration: 1500, labelMsg: '7. ลากเส้นผ่านรอยตัด จะได้มุม 105° สมบูรณ์!' });
+                } else if (target === 135) {
+                    addAngleBisection(s, P90_arc, P180, -135, '6. แบ่งครึ่งมุมระหว่าง 90° กับ 180°', purpleColor);
+                    s.push({ type: 'ray', angle: -135, color: '#ecf0f1', label: '135°', duration: 1500, labelMsg: '7. ลากเส้นผ่านรอยตัด จะได้มุม 135° สมบูรณ์!' });
+                } else if (target === 45) {
+                    addAngleBisection(s, P0, P90_arc, -45, '6. แบ่งครึ่งมุมระหว่าง 0° กับ 90°', purpleColor);
+                    s.push({ type: 'ray', angle: -45, color: '#ecf0f1', label: '45°', duration: 1500, labelMsg: '7. ลากเส้นผ่านรอยตัด จะได้มุม 45° สมบูรณ์!' });
+                } else if (target === 22.5) {
+                    addAngleBisection(s, P0, P90_arc, -45, '6. แบ่งครึ่งมุมระหว่าง 0° กับ 90° เพื่อหา 45°', purpleColor);
+                    s.push({ type: 'ray', angle: -45, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นประแนว 45° เพื่อเป็นฐานอ้างอิง' });
+                    const P45_arc = {x: O.x + R*Math.cos(-Math.PI/4), y: O.y + R*Math.sin(-Math.PI/4)};
+                    s.push({ type: 'point', p: P45_arc, label: '45°', color: '#fff', duration: 300, labelPos: {x: 10, y: -10} });
+                    
+                    addAngleBisection(s, P0, P45_arc, -22.5, '7. แบ่งครึ่งมุมระหว่าง 0° กับ 45° อีกครั้ง', colorPalette[3]);
+                    s.push({ type: 'ray', angle: -22.5, color: '#ecf0f1', label: '22.5°', duration: 1500, labelMsg: '8. ลากเส้นผ่านรอยตัด จะได้มุม 22.5° สมบูรณ์!' });
+                }
+            }
+            return s;
+        }
+
+        // =====================================
+        // ฟังก์ชันอื่นๆ คงไว้ตามเดิม
+        // =====================================
+        function generateAddAngleSteps(type) {
+            let s = [];
+            rColorMap = {}; nextColorIdx = 0;
+            
+            let Oa = {x: 120, y: 180}; let angA = -60 * Math.PI/180;
+            let Ob = {x: 550, y: 180}; let angB = -35 * Math.PI/180;
+            
+            baseSteps.push({type: 'ray', p1: Oa, angle: 0, length: 140, color: '#e74c3c'});
+            baseSteps.push({type: 'ray', p1: Oa, angle: angA, length: 140, color: '#e74c3c'});
+            baseSteps.push({type: 'arc', center: Oa, r: 40, start: angA, end: 0, color: '#e74c3c'});
+            baseSteps.push({type: 'text', p: {x: Oa.x+55, y: Oa.y-15}, label: 'a', color: '#e74c3c'});
+            
+            baseSteps.push({type: 'ray', p1: Ob, angle: 0, length: 140, color: '#3498db'});
+            baseSteps.push({type: 'ray', p1: Ob, angle: angB, length: 140, color: '#3498db'});
+            baseSteps.push({type: 'arc', center: Ob, r: 40, start: angB, end: 0, color: '#3498db'});
+            baseSteps.push({type: 'text', p: {x: Ob.x+55, y: Ob.y-10}, label: 'b', color: '#3498db'});
+
+            let P = {x: 350, y: 440};
+            s.push({type: 'ray', p1: P, angle: 0, length: 400, color: '#ecf0f1', duration: 1000, label: '1. ลากเส้นตรงเป็นฐานอ้างอิง และกำหนดจุด P'});
+            s.push({type: 'point', p: P, label: 'P', color: '#fff', duration: 300, labelPos: {x: -20, y: 5}});
+
+            let R = 100;
+            s.push({type: 'arc', center: Oa, r: R, start: 0.15, end: angA - 0.15, color: '#f1c40f', penColor: '#f39c12', duration: 1000, label: '2. กางวงเวียนพอสมควร ขีดส่วนโค้งตัดแขนของมุม a'});
+            s.push({type: 'arc', center: Ob, r: R, start: 0.15, end: angB - 0.15, color: '#f1c40f', penColor: '#f39c12', duration: 1000, label: '3. รัศมีเดิม ขีดส่วนโค้งตัดแขนของมุม b'});
+            
+            let arcEnd = type === 'a_plus_b' ? (angA + angB) - 0.25 : angA - 0.25;
+            s.push({type: 'arc', center: P, r: R, start: 0.2, end: arcEnd, color: '#f1c40f', penColor: '#f39c12', duration: 1200, label: '4. รัศมีเดิม ใช้ P เป็นศูนย์กลาง ขีดส่วนโค้งขนาดยาวเตรียมไว้'});
+
+            let I1 = {x: P.x + R, y: P.y};
+            s.push({type: 'point', p: I1, color: '#fff', duration: 200});
+
+            let Xa = {x: Oa.x + R, y: Oa.y};
+            let Ya = {x: Oa.x + R*Math.cos(angA), y: Oa.y + R*Math.sin(angA)};
+            let chordA = dist(Xa, Ya);
+            let dirA = Math.atan2(Ya.y - Xa.y, Ya.x - Xa.x);
+            s.push({type: 'arc', center: Xa, r: chordA, start: dirA-0.3, end: dirA+0.3, color: '#e67e22', penColor: '#d35400', duration: 800, label: '5. กางวงเวียนวัดระยะความกว้างของรอยตัดมุม a'});
+
+            let I2 = {x: P.x + R*Math.cos(angA), y: P.y + R*Math.sin(angA)};
+            let dirI2 = Math.atan2(I2.y - I1.y, I2.x - I1.x);
+            s.push({type: 'arc', center: I1, r: chordA, start: dirI2-0.3, end: dirI2+0.3, color: '#e67e22', penColor: '#d35400', duration: 800, label: '6. ยกวงเวียนรัศมีเท่าเดิม มาขีดตัดส่วนโค้งที่ฐาน P'});
+            s.push({type: 'point', p: I2, color: '#e67e22', duration: 200});
+            
+            s.push({type: 'ray', p1: P, angle: angA, length: 250, color: '#e74c3c', dash: [5,5], duration: 1000, label: '7. ลากเส้นประผ่านรอยตัด จะได้มุมขนาดเท่ากับมุม a (รอไว้ก่อน)'});
+
+            let Xb = {x: Ob.x + R, y: Ob.y};
+            let Yb = {x: Ob.x + R*Math.cos(angB), y: Ob.y + R*Math.sin(angB)};
+            let chordB = dist(Xb, Yb);
+            let dirB = Math.atan2(Yb.y - Xb.y, Yb.x - Xb.x);
+            s.push({type: 'arc', center: Xb, r: chordB, start: dirB-0.3, end: dirB+0.3, color: '#9b59b6', penColor: '#8e44ad', duration: 800, label: '8. กางวงเวียนวัดระยะความกว้างของรอยตัดมุม b'});
+
+            if (type === 'a_plus_b') {
+                let I3 = {x: P.x + R*Math.cos(angA+angB), y: P.y + R*Math.sin(angA+angB)};
+                let dirI3 = Math.atan2(I3.y - I2.y, I3.x - I2.x);
+                s.push({type: 'arc', center: I2, r: chordB, start: dirI3-0.3, end: dirI3+0.3, color: '#9b59b6', penColor: '#8e44ad', duration: 1000, label: '9. [บวกมุม] ใช้รอยตัดของมุม a ขีดส่วนโค้งเพิ่มออกไปด้านนอก'});
+                s.push({type: 'point', p: I3, color: '#9b59b6', duration: 200});
+                
+                s.push({type: 'ray', p1: P, angle: angA+angB, length: 320, color: '#2ecc71', duration: 1200, label: '10. ลากแขนของมุมผ่านจุดตัดใหม่ จะได้มุม a + b สมบูรณ์!'});
+                s.push({type: 'arc', center: P, r: 60, start: angA+angB, end: 0, color: '#2ecc71', duration: 800});
+                s.push({type: 'text', p: {x: P.x+75, y: P.y-45}, label: 'a + b', color: '#2ecc71', duration: 100});
+            } else {
+                let I4 = {x: P.x + R*Math.cos(angA-angB), y: P.y + R*Math.sin(angA-angB)};
+                let dirI4 = Math.atan2(I4.y - I2.y, I4.x - I2.x);
+                s.push({type: 'arc', center: I2, r: chordB, start: dirI4+0.3, end: dirI4-0.3, color: '#9b59b6', penColor: '#8e44ad', duration: 1000, label: '9. [ลบมุม] ใช้รอยตัดของมุม a ขีดส่วนโค้งย้อนกลับเข้ามาด้านใน'});
+                s.push({type: 'point', p: I4, color: '#9b59b6', duration: 200});
+                
+                s.push({type: 'ray', p1: P, angle: angA-angB, length: 320, color: '#2ecc71', duration: 1200, label: '10. ลากแขนของมุมผ่านจุดตัดใหม่ จะได้มุม a - b สมบูรณ์!'});
+                s.push({type: 'arc', center: P, r: 60, start: angA-angB, end: 0, color: '#2ecc71', duration: 800});
+                s.push({type: 'text', p: {x: P.x+75, y: P.y-20}, label: 'a - b', color: '#2ecc71', duration: 100});
+            }
+            return s;
+        }
+
         function generateConstructSteps(type) {
             let s = [];
             rColorMap = {}; nextColorIdx = 0;
 
             if (type === 'copy_angle') {
-                let O = {x: 150, y: 150};
+                let O = {x: 150, y: 200};
                 let angOriginal = -45 * Math.PI/180; 
                 let P = {x: 450, y: 350}; 
-                let R = 90;
+                let R = 100;
 
-                s.push({type: 'ray', p1: O, angle: 0, length: 150, color: '#ecf0f1', duration: 1000, label: 'มุมต้นแบบที่กำหนดให้'});
-                s.push({type: 'ray', p1: O, angle: angOriginal, length: 150, color: '#ecf0f1', duration: 1000});
+                baseSteps.push({type: 'ray', p1: O, angle: 0, length: 140, color: '#ecf0f1'});
+                baseSteps.push({type: 'ray', p1: O, angle: angOriginal, length: 140, color: '#ecf0f1'});
+                baseSteps.push({type: 'arc', center: O, r: 40, start: angOriginal, end: 0, color: '#ecf0f1'});
                 
                 s.push({type: 'ray', p1: P, angle: 0, length: 250, color: '#3498db', duration: 1000, label: '1. ลากเส้นตรงเพื่อเป็นฐานใหม่ และกำหนดจุด P'});
                 s.push({type: 'point', p: P, label: 'P', color: '#fff', duration: 300, labelPos: {x: -20, y: 5}});
                 
-                s.push({type: 'arc', center: O, r: R, start: 0.1, end: angOriginal - 0.1, color: '#e74c3c', penColor: '#c0392b', duration: 1000, label: '2. กางวงเวียนพอสมควร ใช้จุดยอดมุมต้นแบบเป็นศูนย์กลาง ขีดตัดแขนของมุม'});
-                
-                s.push({type: 'arc', center: P, r: R, start: 0.2, end: angOriginal - 0.3, color: '#e74c3c', penColor: '#c0392b', duration: 1000, label: '3. ใช้รัศมีเดิม ย้ายมาที่จุด P แล้วขีดส่วนโค้ง'});
+                s.push({type: 'arc', center: O, r: R, start: 0.15, end: angOriginal - 0.15, color: '#e74c3c', penColor: '#c0392b', duration: 1000, label: '2. กางวงเวียนพอสมควร ใช้จุดยอดมุมต้นแบบเป็นศูนย์กลาง ขีดตัดแขนของมุม'});
+                s.push({type: 'arc', center: P, r: R, start: 0.2, end: angOriginal - 0.3, color: '#e74c3c', penColor: '#c0392b', duration: 1000, label: '3. ใช้รัศมีเดิม ย้ายมาที่จุด P แล้วขีดส่วนโค้งเตรียมไว้'});
                 
                 let X = {x: O.x + R, y: O.y};
                 let Y = {x: O.x + R*Math.cos(angOriginal), y: O.y + R*Math.sin(angOriginal)};
@@ -421,11 +675,11 @@
                 let ang2 = -130 * Math.PI/180;
                 let R1 = 180;
 
-                s.push({type: 'ray', p1: O, angle: ang1, length: 300, color: '#ecf0f1', duration: 1000, label: 'กำหนดมุมเริ่มต้นที่ต้องการแบ่งครึ่ง'});
-                s.push({type: 'ray', p1: O, angle: ang2, length: 300, color: '#ecf0f1', duration: 1000});
-                s.push({type: 'point', p: O, label: 'O', color: '#fff', duration: 300, labelPos: {x: -10, y: 25}});
+                baseSteps.push({type: 'ray', p1: O, angle: ang1, length: 300, color: '#ecf0f1'});
+                baseSteps.push({type: 'ray', p1: O, angle: ang2, length: 300, color: '#ecf0f1'});
+                baseSteps.push({type: 'point', p: O, label: 'O', color: '#fff', labelPos: {x: -10, y: 25}});
                 
-                s.push({type: 'arc', center: O, r: R1, start: ang1 + 0.1, end: ang2 - 0.1, color: '#3498db', penColor: '#2980b9', duration: 1200, label: '1. จุด O เป็นศูนย์กลาง ขีดส่วนโค้งตัดแขนของมุมทั้งสอง (จุด A และ B)'});
+                s.push({type: 'arc', center: O, r: R1, start: ang1 + 0.15, end: ang2 - 0.15, color: '#3498db', penColor: '#2980b9', duration: 1200, label: '1. จุด O เป็นศูนย์กลาง ขีดส่วนโค้งตัดแขนของมุมทั้งสอง (จุด A และ B)'});
                 
                 let A = {x: O.x + R1*Math.cos(ang1), y: O.y + R1*Math.sin(ang1)};
                 let B = {x: O.x + R1*Math.cos(ang2), y: O.y + R1*Math.sin(ang2)};
@@ -434,7 +688,6 @@
 
                 let R2 = 220; 
                 let bisectAng = (ang1 + ang2)/2;
-                
                 let distOM = R1 * Math.cos(Math.abs(ang2 - ang1) / 2);
                 let distAM = R1 * Math.sin(Math.abs(ang2 - ang1) / 2);
                 let distMI = Math.sqrt(R2*R2 - distAM*distAM);
@@ -454,8 +707,8 @@
                 let P = {x: 400, y: 350};
                 let R1 = 120;
 
-                s.push({type: 'line', p1: A, p2: B, color: '#ecf0f1', duration: 1000, label: 'กำหนดเส้นตรง และจุด P ที่อยู่บนเส้นตรง'});
-                s.push({type: 'point', p: P, label: 'P', color: '#fff', duration: 300, labelPos: {x: -5, y: 25}});
+                baseSteps.push({type: 'line', p1: A, p2: B, color: '#ecf0f1'});
+                baseSteps.push({type: 'point', p: P, label: 'P', color: '#fff', labelPos: {x: -5, y: 25}});
                 
                 s.push({type: 'arc', center: P, r: R1, start: Math.PI - 0.3, end: Math.PI + 0.3, color: '#3498db', penColor: '#2980b9', duration: 800, label: '1. จุด P เป็นศูนย์กลาง กางวงเวียนพอประมาณ ขีดตัดเส้นตรงทั้งซ้ายและขวา (จุด C, D)'});
                 s.push({type: 'arc', center: P, r: R1, start: -0.3, end: 0.3, color: '#3498db', penColor: '#2980b9', duration: 800, label: ''});
@@ -475,19 +728,19 @@
                 s.push({type: 'ray', p1: P, angle: -Math.PI/2, length: 300, color: '#2ecc71', duration: 1500, label: '3. ลากเส้นตรงเชื่อมจุดตัดกับจุด P จะได้เส้นตั้งฉากบริบูรณ์!'});
 
             } else if (type === 'sas_triangle') {
-                let startA = {x: 50, y: 60}, endA = {x: 230, y: 60}; // a = 180
-                let startB = {x: 50, y: 110}, endB = {x: 290, y: 110}; // b = 240
-                let O = {x: 400, y: 110};
+                let startA = {x: 50, y: 80}, endA = {x: 230, y: 80}; 
+                let startB = {x: 50, y: 130}, endB = {x: 290, y: 130}; 
+                let O = {x: 400, y: 130};
                 let angOrig = -55 * Math.PI/180;
                 
-                s.push({type: 'line', p1: startA, p2: endA, color: '#e74c3c', duration: 800, label: 'กำหนด: ส่วนของเส้นตรง a, b และมุม 1 มุม'});
-                s.push({type: 'text', p: {x: 30, y: 65}, color: '#e74c3c', duration: 100, label: 'a'});
-                s.push({type: 'line', p1: startB, p2: endB, color: '#3498db', duration: 800});
-                s.push({type: 'text', p: {x: 30, y: 115}, color: '#3498db', duration: 100, label: 'b'});
-                s.push({type: 'ray', p1: O, angle: 0, length: 120, color: '#f1c40f', duration: 800});
-                s.push({type: 'ray', p1: O, angle: angOrig, length: 120, color: '#f1c40f', duration: 800});
+                baseSteps.push({type: 'line', p1: startA, p2: endA, color: '#e74c3c'});
+                baseSteps.push({type: 'text', p: {x: 30, y: 85}, color: '#e74c3c', label: 'a'});
+                baseSteps.push({type: 'line', p1: startB, p2: endB, color: '#3498db'});
+                baseSteps.push({type: 'text', p: {x: 30, y: 135}, color: '#3498db', label: 'b'});
+                baseSteps.push({type: 'ray', p1: O, angle: 0, length: 120, color: '#f1c40f'});
+                baseSteps.push({type: 'ray', p1: O, angle: angOrig, length: 120, color: '#f1c40f'});
 
-                let P = {x: 100, y: 400};
+                let P = {x: 100, y: 420};
                 s.push({type: 'ray', p1: P, angle: 0, length: 450, color: '#ecf0f1', duration: 1000, label: '1. ลากรังสี PX เพื่อเป็นฐานของสามเหลี่ยม'});
                 s.push({type: 'point', p: P, label: 'P', color: '#fff', duration: 300, labelPos: {x: -20, y: 5}});
                 
@@ -497,8 +750,8 @@
                 s.push({type: 'arc', center: P, r: lenA, start: -0.3, end: 0.3, color: '#e74c3c', penColor: '#c0392b', duration: 800, label: '3. จุด P ศูนย์กลาง ขีดตัดฐาน จะได้ระยะ PQ = a'});
                 s.push({type: 'point', p: Q, label: 'Q', color: '#e74c3c', duration: 300, labelPos: {x: 5, y: 25}});
                 
-                let R_ang = 60;
-                s.push({type: 'arc', center: O, r: R_ang, start: 0, end: angOrig, color: '#9b59b6', penColor: '#8e44ad', duration: 800, label: '4. [ก๊อปปี้มุม] ขีดส่วนโค้งที่มุมต้นแบบ'});
+                let R_ang = 80;
+                s.push({type: 'arc', center: O, r: R_ang, start: 0.15, end: angOrig - 0.15, color: '#9b59b6', penColor: '#8e44ad', duration: 800, label: '4. [ก๊อปปี้มุม] ขีดส่วนโค้งที่มุมต้นแบบ'});
                 s.push({type: 'arc', center: P, r: R_ang, start: 0.2, end: angOrig - 0.2, color: '#9b59b6', penColor: '#8e44ad', duration: 800, label: '5. ใช้รัศมีเดิม ขีดส่วนโค้งที่จุด P'});
                 
                 let X = {x: O.x + R_ang, y: O.y};
@@ -510,7 +763,7 @@
                 let M = {x: P.x + R_ang, y: P.y};
                 s.push({type: 'arc', center: M, r: d_ang, start: measAng - 0.3, end: measAng + 0.3, color: '#f1c40f', penColor: '#f39c12', duration: 800, label: '7. ขีดตัดส่วนโค้งที่ฝั่ง P'});
                 
-                s.push({type: 'ray', p1: P, angle: angOrig, length: 350, color: '#9b59b6', duration: 1000, label: '8. ลากแขนของมุมผ่านจุดตัด จะได้ขนาดมุมเท่าต้นแบบ'});
+                s.push({type: 'ray', p1: P, angle: angOrig, length: 320, color: '#9b59b6', duration: 1000, label: '8. ลากแขนของมุมผ่านจุดตัด จะได้ขนาดมุมเท่าต้นแบบ'});
                 
                 let lenB = 240;
                 s.push({type: 'arc', center: startB, r: lenB, start: -0.2, end: 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '9. กางวงเวียนวัดความยาวเส้นตรง b'});
@@ -531,119 +784,40 @@
             const startA = {x: 100, y: 120}, endA = {x: 350, y: 120}; 
             const startB = {x: 100, y: 200}, endB = {x: 230, y: 200}; 
             
-            s.push({ type: 'line', p1: startA, p2: endA, color: '#e74c3c', duration: 1000, label: '1. กำหนดส่วนของเส้นตรง a และ b' });
-            s.push({ type: 'text', p: {x: 60, y: 125}, color: '#e74c3c', duration: 100, label: 'a' });
-            
-            s.push({ type: 'line', p1: startB, p2: endB, color: '#3498db', duration: 1000, label: '' });
-            s.push({ type: 'text', p: {x: 60, y: 205}, color: '#3498db', duration: 100, label: 'b' });
+            baseSteps.push({ type: 'line', p1: startA, p2: endA, color: '#e74c3c'});
+            baseSteps.push({ type: 'text', p: {x: 60, y: 125}, color: '#e74c3c', label: 'a' });
+            baseSteps.push({ type: 'line', p1: startB, p2: endB, color: '#3498db'});
+            baseSteps.push({ type: 'text', p: {x: 60, y: 205}, color: '#3498db', label: 'b' });
 
             const O = {x: 100, y: 350};
-            s.push({ type: 'ray', p1: O, angle: 0, length: 600, color: '#ecf0f1', duration: 1200, label: '2. ลากรังสี OX เพื่อใช้เป็นฐานอ้างอิง' });
+            s.push({ type: 'ray', p1: O, angle: 0, length: 600, color: '#ecf0f1', duration: 1200, label: '1. ลากรังสี OX เพื่อใช้เป็นฐานอ้างอิง' });
             s.push({ type: 'point', p: O, label: 'O', color: '#fff', duration: 300, labelPos: {x: -20, y: 5} });
             s.push({ type: 'text', p: {x: 720, y: 355}, color: '#ecf0f1', duration: 100, label: 'X' });
 
             const rA = dist(startA, endA);
-            s.push({ type: 'arc', center: startA, r: rA, start: -0.2, end: 0.2, color: '#e74c3c', penColor: '#c0392b', duration: 800, label: '3. กางวงเวียนวัดความยาวของส่วนของเส้นตรง a' });
+            s.push({ type: 'arc', center: startA, r: rA, start: -0.2, end: 0.2, color: '#e74c3c', penColor: '#c0392b', duration: 800, label: '2. กางวงเวียนวัดความยาวของส่วนของเส้นตรง a' });
             
             const P = {x: O.x + rA, y: O.y};
-            s.push({ type: 'arc', center: O, r: rA, start: -0.2, end: 0.2, color: '#e74c3c', penColor: '#c0392b', duration: 800, label: '4. ใช้จุด O เป็นศูนย์กลาง รัศมีเท่ากับ a ขีดตัดรังสี OX ให้จุดตัดคือ P' });
+            s.push({ type: 'arc', center: O, r: rA, start: -0.2, end: 0.2, color: '#e74c3c', penColor: '#c0392b', duration: 800, label: '3. ใช้จุด O เป็นศูนย์กลาง รัศมีเท่ากับ a ขีดตัดรังสี OX ให้จุดตัดคือ P' });
             s.push({ type: 'point', p: P, label: 'P', color: '#e74c3c', duration: 300, labelPos: {x: -5, y: 25} });
 
             if (type === 'a_plus_b') {
                 const rB = dist(startB, endB);
-                s.push({ type: 'arc', center: startB, r: rB, start: -0.2, end: 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '5. กางวงเวียนวัดความยาวของส่วนของเส้นตรง b' });
+                s.push({ type: 'arc', center: startB, r: rB, start: -0.2, end: 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '4. กางวงเวียนวัดความยาวของส่วนของเส้นตรง b' });
                 const Q = {x: P.x + rB, y: P.y};
-                s.push({ type: 'arc', center: P, r: rB, start: -0.2, end: 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '6. (สร้าง a + b) ใช้จุด P เป็นศูนย์กลาง รัศมี b ขีดตัดรังสีต่อเนื่องไปที่จุด Q' });
+                s.push({ type: 'arc', center: P, r: rB, start: -0.2, end: 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '5. (สร้าง a + b) ใช้จุด P เป็นศูนย์กลาง รัศมี b ขีดตัดรังสีต่อเนื่องไปที่จุด Q' });
                 s.push({ type: 'point', p: Q, label: 'Q', color: '#3498db', duration: 300, labelPos: {x: -5, y: 25} });
-                s.push({ type: 'line', p1: O, p2: Q, color: '#f1c40f', duration: 1500, label: '7. จะได้ส่วนของเส้นตรง OQ ที่มีความยาวเท่ากับ a + b ตามต้องการ!' });
+                s.push({ type: 'line', p1: O, p2: Q, color: '#f1c40f', duration: 1500, label: '6. จะได้ส่วนของเส้นตรง OQ ที่มีความยาวเท่ากับ a + b ตามต้องการ!' });
                 s.push({ type: 'text', p: {x: O.x + (Q.x - O.x)/2, y: O.y - 20}, color: '#f1c40f', duration: 500, label: 'a + b' });
             } 
             else if (type === 'a_minus_b') {
                 const rB = dist(startB, endB);
-                s.push({ type: 'arc', center: startB, r: rB, start: -0.2, end: 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '5. กางวงเวียนวัดความยาวของส่วนของเส้นตรง b' });
+                s.push({ type: 'arc', center: startB, r: rB, start: -0.2, end: 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '4. กางวงเวียนวัดความยาวของส่วนของเส้นตรง b' });
                 const Q = {x: P.x - rB, y: P.y};
-                s.push({ type: 'arc', center: P, r: rB, start: Math.PI - 0.2, end: Math.PI + 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '6. (สร้าง a - b) ใช้จุด P เป็นศูนย์กลาง รัศมี b ขีดตัดย้อนกลับมาที่จุด Q' });
+                s.push({ type: 'arc', center: P, r: rB, start: Math.PI - 0.2, end: Math.PI + 0.2, color: '#3498db', penColor: '#2980b9', duration: 800, label: '5. (สร้าง a - b) ใช้จุด P เป็นศูนย์กลาง รัศมี b ขีดตัดย้อนกลับมาที่จุด Q' });
                 s.push({ type: 'point', p: Q, label: 'Q', color: '#3498db', duration: 300, labelPos: {x: -5, y: 25} });
-                s.push({ type: 'line', p1: O, p2: Q, color: '#f1c40f', duration: 1500, label: '7. จะได้ส่วนของเส้นตรง OQ ที่มีความยาวเท่ากับ a - b ตามต้องการ!' });
+                s.push({ type: 'line', p1: O, p2: Q, color: '#f1c40f', duration: 1500, label: '6. จะได้ส่วนของเส้นตรง OQ ที่มีความยาวเท่ากับ a - b ตามต้องการ!' });
                 s.push({ type: 'text', p: {x: O.x + (Q.x - O.x)/2, y: O.y - 20}, color: '#f1c40f', duration: 500, label: 'a - b' });
-            }
-            return s;
-        }
-
-        function addAngleBisection(stepArr, p1, p2, targetAngleDeg, labelText) {
-            const radA = targetAngleDeg * Math.PI / 180;
-            const O = {x: 400, y: 400};
-            const I = { x: O.x + 350 * Math.cos(radA), y: O.y + 350 * Math.sin(radA) };
-            const r = dist(p1, I);
-            const rColor = getRColor(r); 
-            
-            const a1 = angleBetween(p1, I);
-            stepArr.push({ type: 'arc', center: p1, r: r, start: a1 - 0.3, end: a1 + 0.3, color: rColor, penColor: getPenColor(rColor), duration: 800, label: labelText + ' (จากจุดที่ 1)' });
-            const a2 = angleBetween(p2, I);
-            stepArr.push({ type: 'arc', center: p2, r: r, start: a2 + 0.3, end: a2 - 0.3, color: rColor, penColor: getPenColor(rColor), duration: 800, label: labelText + ' (จากจุดที่ 2)' });
-        }
-
-        function generateAngleSteps(target) {
-            let s = [];
-            rColorMap = {}; nextColorIdx = 0;
-            const O = {x: 400, y: 400}; const R = 230; const P0 = {x: 630, y: 400};
-            
-            s.push({ type: 'line', p1: {x: 100, y: 400}, p2: {x: 700, y: 400}, color: '#ecf0f1', duration: 1000, label: 'ลากเส้นตรงเป็นฐาน และกำหนดจุดยอดมุม O' });
-            s.push({ type: 'point', p: O, label: 'O', color: '#fff', duration: 300, labelPos: {x: -10, y: 25} });
-
-            if ([60, 30, 15, 7.5].includes(target)) {
-                s.push({ type: 'arc', center: O, r: R, start: 0, end: -Math.PI/2 - 0.2, color: getRColor(R), penColor: getPenColor(getRColor(R)), duration: 1500, label: 'ใช้จุด O เป็นศูนย์กลาง ขีดตัดเส้นฐาน' });
-                s.push({ type: 'point', p: P0, label: 'A', color: '#fff', duration: 300, labelPos: {x: 10, y: 25} });
-                s.push({ type: 'arc', center: P0, r: R, start: -Math.PI + 0.2, end: -Math.PI/2 - 0.2, color: getRColor(R), penColor: getPenColor(getRColor(R)), duration: 1500, label: 'จุด A ศูนย์กลาง รัศมีเดิม ขีดตัดโค้งแรก' });
-                if (target === 60) {
-                    s.push({ type: 'ray', angle: -60, color: '#ecf0f1', label: '60°', duration: 1500, labelMsg: 'ลากเส้นผ่านจุดตัด จะได้มุม 60°' });
-                    return s;
-                }
-                s.push({ type: 'ray', angle: -60, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นแนว 60° เพื่อเป็นฐานอ้างอิง' });
-                
-                const P60 = {x: O.x + R*Math.cos(-Math.PI/3), y: O.y + R*Math.sin(-Math.PI/3)};
-                addAngleBisection(s, P0, P60, -30, 'แบ่งครึ่งมุม 60°');
-                if (target === 30) {
-                    s.push({ type: 'ray', angle: -30, color: '#ecf0f1', label: '30°', duration: 1500, labelMsg: 'ลากเส้นผ่านจุดตัด จะได้มุม 30°' });
-                    return s;
-                }
-                s.push({ type: 'ray', angle: -30, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นแนว 30° เพื่อเป็นฐานอ้างอิง' });
-                
-                const P30 = {x: O.x + R*Math.cos(-Math.PI/6), y: O.y + R*Math.sin(-Math.PI/6)};
-                addAngleBisection(s, P0, P30, -15, 'แบ่งครึ่งมุม 30°');
-                if (target === 15) {
-                    s.push({ type: 'ray', angle: -15, color: '#ecf0f1', label: '15°', duration: 1500, labelMsg: 'ลากเส้นผ่านจุดตัด จะได้มุม 15°' });
-                    return s;
-                }
-                s.push({ type: 'ray', angle: -15, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นแนว 15° เพื่อเป็นฐานอ้างอิง' });
-                
-                const P15 = {x: O.x + R*Math.cos(-Math.PI/12), y: O.y + R*Math.sin(-Math.PI/12)};
-                addAngleBisection(s, P0, P15, -7.5, 'แบ่งครึ่งมุม 15°');
-                s.push({ type: 'ray', angle: -7.5, color: '#ecf0f1', label: '7.5°', duration: 1500, labelMsg: 'ลากเส้นผ่านจุดตัด จะได้มุม 7.5°' });
-
-            } else {
-                s.push({ type: 'arc', center: O, r: R, start: 0, end: -Math.PI, color: getRColor(R), penColor: getPenColor(getRColor(R)), duration: 2000, label: 'ขีดส่วนโค้งตัดเส้นฐานทั้งสองฝั่ง' });
-                const P180 = {x: O.x - R, y: O.y};
-                const bigR = 330;
-                s.push({ type: 'arc', center: P0, r: bigR, start: -Math.PI + 0.4, end: -Math.PI/2 - 0.2, color: getRColor(bigR), penColor: getPenColor(getRColor(bigR)), duration: 1500, label: 'ขีดส่วนโค้งจากจุดตัดขวา (กางเกินครึ่ง)' });
-                s.push({ type: 'arc', center: P180, r: bigR, start: -0.4, end: -Math.PI/2 + 0.2, color: getRColor(bigR), penColor: getPenColor(getRColor(bigR)), duration: 1500, label: 'ขีดส่วนโค้งจากจุดตัดซ้าย' });
-                if (target === 90) {
-                    s.push({ type: 'ray', angle: -90, color: '#ecf0f1', label: '90°', duration: 1500, labelMsg: 'ลากเส้นผ่านจุดตัด จะได้เส้นตั้งฉาก 90°' });
-                    return s;
-                }
-                s.push({ type: 'ray', angle: -90, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นตั้งฉาก 90° เพื่อเป็นฐานอ้างอิง' });
-                
-                const P90 = {x: O.x, y: O.y - R};
-                addAngleBisection(s, P0, P90, -45, 'แบ่งครึ่งมุม 90°');
-                if (target === 45) {
-                    s.push({ type: 'ray', angle: -45, color: '#ecf0f1', label: '45°', duration: 1500, labelMsg: 'ลากเส้นผ่านจุดตัด จะได้มุม 45°' });
-                    return s;
-                }
-                s.push({ type: 'ray', angle: -45, color: '#7f8c8d', dash: [5,5], label: '', duration: 800, labelMsg: 'สร้างเส้นแนว 45° เพื่อเป็นฐานอ้างอิง' });
-                
-                const P45 = {x: O.x + R*Math.cos(-Math.PI/4), y: O.y + R*Math.sin(-Math.PI/4)};
-                addAngleBisection(s, P0, P45, -22.5, 'แบ่งครึ่งมุม 45°');
-                s.push({ type: 'ray', angle: -22.5, color: '#ecf0f1', label: '22.5°', duration: 1500, labelMsg: 'ลากเส้นผ่านจุดตัด จะได้มุม 22.5°' });
             }
             return s;
         }
@@ -772,14 +946,14 @@
                 s.push({ type: 'point', p: Q, label: 'Q', color: '#fff', duration: 300, labelPos: {x: -5, y: 25} });
 
                 const arcColor = colorPalette[1];
-                s.push({ type: 'arc', center: Q, r: R, start: 0.1, end: angQP - 0.1, color: arcColor.line, penColor: arcColor.pen, duration: 1000, label: '3. กางวงเวียนพอสมควร ใช้จุด Q เป็นศูนย์กลาง ขีดส่วนโค้งตัดมุมด้านขวา' });
-                s.push({ type: 'arc', center: P, r: R, start: angPQ - 0.1, end: Math.PI + 0.1, color: arcColor.line, penColor: arcColor.pen, duration: 1000, label: '4. รัศมีเท่าเดิม ใช้จุด P เป็นศูนย์กลาง ขีดส่วนโค้งตัดมุมแย้งฝั่งตรงข้าม' });
+                s.push({ type: 'arc', center: Q, r: R, start: 0.15, end: angQP - 0.15, color: arcColor.line, penColor: arcColor.pen, duration: 1000, label: '3. กางวงเวียนพอสมควร ใช้จุด Q เป็นศูนย์กลาง ขีดส่วนโค้งตัดมุมด้านขวา' });
+                s.push({ type: 'arc', center: P, r: R, start: angPQ - 0.15, end: Math.PI + 0.15, color: arcColor.line, penColor: arcColor.pen, duration: 1000, label: '4. รัศมีเท่าเดิม ใช้จุด P เป็นศูนย์กลาง ขีดส่วนโค้งตัดมุมแย้งฝั่งตรงข้าม' });
 
                 const X = {x: Q.x + R, y: Q.y}; 
                 const Y = {x: Q.x + R*Math.cos(angQP), y: Q.y + R*Math.sin(angQP)}; 
                 const d = dist(X, Y);
                 const measAng = Math.atan2(Y.y - X.y, Y.x - X.x); 
-                s.push({ type: 'arc', center: X, r: d, start: measAng - 0.25, end: measAng + 0.25, color: '#f1c40f', penColor: '#f39c12', duration: 1000, label: '5. กางวงเวียนวัดระยะความกว้างของจุดตัดที่มุม Q' });
+                s.push({ type: 'arc', center: X, r: d, start: measAng - 0.3, end: measAng + 0.3, color: '#f1c40f', penColor: '#f39c12', duration: 1000, label: '5. กางวงเวียนวัดระยะความกว้างของจุดตัดที่มุม Q' });
 
                 const Z = {x: P.x + R*Math.cos(angPQ), y: P.y + R*Math.sin(angPQ)};
                 const W = {x: P.x - R, y: P.y}; 
@@ -795,10 +969,10 @@
                 const P = {x: 350, y: 400}; const r1 = 80;
                 const C = {x: P.x - r1, y: P.y}; const D = {x: P.x + r1, y: P.y};
                 
-                s.push({ type: 'line', p1: A, p2: B, color: '#ecf0f1', duration: 1000, label: '1. กำหนดเส้นตรง AB และส่วนของเส้นตรง m' });
-                s.push({ type: 'line', p1: M1, p2: M2, color: '#f1c40f', duration: 500, label: '' });
-                s.push({ type: 'text', p: {x: 175, y: 135}, color: '#f1c40f', duration: 200, label: 'm', labelMsg: '1. กำหนดเส้นตรง AB และส่วนของเส้นตรง m' });
+                baseSteps.push({ type: 'line', p1: M1, p2: M2, color: '#f1c40f'});
+                baseSteps.push({ type: 'text', p: {x: 175, y: 135}, color: '#f1c40f', label: 'm'});
                 
+                s.push({ type: 'line', p1: A, p2: B, color: '#ecf0f1', duration: 1000, label: '1. กำหนดเส้นตรง AB และส่วนของเส้นตรง m' });
                 s.push({ type: 'point', p: P, label: 'P', color: '#fff', duration: 300, labelPos: {x: -5, y: 25}, labelMsg: '2. กำหนดจุด P บนเส้นตรง AB เพื่อสร้างเส้นตั้งฉาก' });
                 
                 s.push({ type: 'arc', center: P, r: r1, start: Math.PI - 0.2, end: Math.PI + 0.2, color: '#3498db', penColor: '#2980b9', duration: 500, label: '3. กางวงเวียนขีดตัดเส้นตรง AB ซ้ายขวา (จุด C และ D)' });
@@ -849,6 +1023,10 @@
         function renderAll(targetIndex, progress) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawGrid();
+
+            for (let i = 0; i < baseSteps.length; i++) {
+                renderStep(baseSteps[i], 1);
+            }
 
             for (let i = 0; i < targetIndex; i++) {
                 renderStep(steps[i], 1);
@@ -917,19 +1095,21 @@
             stepBtn.disabled = disableAll || currentStepIndex >= steps.length;
             playSlowBtn.disabled = disableAll || currentStepIndex >= steps.length;
             playNormalBtn.disabled = disableAll || currentStepIndex >= steps.length;
-            replayBtn.disabled = disableAll || currentStepIndex === 0;
+            prevBtn.disabled = disableAll || currentStepIndex === 0;
             
             tabConstruct.disabled = disableAll;
             tabAngle.disabled = disableAll;
             tabLine.disabled = disableAll;
             tabParallel.disabled = disableAll;
             tabAddLine.disabled = disableAll;
+            tabAddAngle.disabled = disableAll;
             
             constructSelect.disabled = disableAll;
             angleSelect.disabled = disableAll;
             divideSelect.disabled = disableAll;
             parallelSelect.disabled = disableAll;
             addLineSelect.disabled = disableAll;
+            addAngleSelect.disabled = disableAll;
 
             if (!isAnimating && !isPaused) {
                 pauseBtn.disabled = true;
@@ -1048,7 +1228,7 @@
                         setTimeout(() => { startAnimationLoop(); }, 300);
                     } else {
                         let prevStepText = getLatestValidLabel(currentStepIndex - 1);
-                        descEl.innerHTML = prevStepText + "<br><span style='font-size: 16px; color: #bdc3c7;'>➡ กด '▶ ขั้นตอนต่อไป' เพื่อทำต่อ หรือ '↺ เล่นซ้ำ'</span>";
+                        descEl.innerHTML = prevStepText + "<br><span style='font-size: 16px; color: #bdc3c7;'>➡ กด '▶ ขั้นตอนต่อไป' เพื่อทำต่อ หรือ '↺ ย้อนกลับ'</span>";
                         updateButtons();
                     }
                 } else {
@@ -1058,8 +1238,10 @@
                     if (currentMode === 'line') endText = "การแบ่งเส้นตรงเสร็จสมบูรณ์! 🎉";
                     if (currentMode === 'parallel') endText = "การสร้างเส้นขนานเสร็จสมบูรณ์! 🎉";
                     if (currentMode === 'addline') endText = "การต่อความยาวเส้นตรงเสร็จสมบูรณ์! 🎉";
+                    if (currentMode === 'addangle') endText = "การบวก/ลบมุมเสร็จสมบูรณ์! 🎉";
                     
-                    descEl.innerHTML = endText + "<br><span style='font-size: 16px; color: #bdc3c7;'>สามารถกด '↺ เล่นซ้ำ' หรือเริ่มวาดแบบอื่นได้เลย</span>";
+                    descEl.innerHTML = endText + "<br><span style='font-size: 16px; color: #bdc3c7;'>สามารถกด '↺ ย้อนกลับ' หรือเริ่มวาดแบบอื่นได้เลย</span>";
+                    compass.visible = false;
                     updateButtons();
                     drawStateFinish();
                 }
@@ -1069,6 +1251,7 @@
         function drawStateFinish() {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             drawGrid();
+            for (let i = 0; i < baseSteps.length; i++) renderStep(baseSteps[i], 1);
             for (let i = 0; i < steps.length; i++) renderStep(steps[i], 1);
             drawCompassObj(compass);
         }
@@ -1092,22 +1275,28 @@
             isContinuous = false; speedMultiplier = 1.0; startAnimationLoop();
         }
         
-        function replayStep() {
+        function prevStep() {
             if (isAnimating && !isPaused) return;
             if (currentStepIndex === 0) return;
             
-            if (isPaused) {
-                isPaused = false;
-                pauseBtn.innerText = "⏸ พัก";
-                pauseBtn.className = "control-btn pause-btn";
-            }
+            cancelAnimationFrame(animationReq);
+            isAnimating = false;
+            isContinuous = false;
             
-            currentStepIndex--; isContinuous = false; speedMultiplier = 1.0;
+            isPaused = false;
+            pauseBtn.innerText = "⏸ พัก";
+            pauseBtn.className = "control-btn pause-btn";
+            
+            currentStepIndex--; 
             renderAll(currentStepIndex, 0); 
             
             let prevStepText = getLatestValidLabel(currentStepIndex - 1);
-            if(prevStepText) descEl.innerHTML = prevStepText + "<br><span style='font-size: 16px; color: #bdc3c7;'>กำลังเล่นซ้ำ...</span>";
-            startAnimationLoop();
+            if(prevStepText) {
+                descEl.innerHTML = prevStepText + "<br><span style='font-size: 16px; color: #bdc3c7;'>➡ กดย้อนกลับแล้ว กด '▶ ขั้นตอนต่อไป' เพื่อดูการวาดซ้ำ</span>";
+            } else {
+                setInitialDescription();
+            }
+            updateButtons();
         }
 
         function playContinuous(speed) {
@@ -1123,10 +1312,19 @@
             if (currentStepIndex >= steps.length) resetToStart(false);
             isContinuous = true; speedMultiplier = speed; startAnimationLoop();
         }
+        
+        function setInitialDescription() {
+            if (currentMode === 'addangle' || currentMode === 'construct' || currentMode === 'addline') {
+                descEl.innerHTML = "กำหนดสิ่งต่างๆ ให้เป็นต้นแบบ <br><span style='font-size: 16px; color: #bdc3c7;'>➡ กด '▶ ขั้นตอนต่อไป' เพื่อเริ่มวาด</span>";
+            } else {
+                descEl.innerHTML = "เลือกเนื้อหาและรูปแบบการเล่นเพื่อเริ่ม...<br><span style='font-size: 16px; color: #bdc3c7;'>➡ กด '▶ ขั้นตอนต่อไป' เพื่อเริ่มวาด</span>";
+            }
+        }
 
         function resetToStart(resetDropdown = true) {
             cancelAnimationFrame(animationReq);
             isAnimating = false; isContinuous = false; currentStepIndex = 0;
+            baseSteps = []; 
             
             isPaused = false;
             pauseBtn.innerText = "⏸ พัก";
@@ -1149,9 +1347,12 @@
             } else if (currentMode === 'addline') {
                 const type = addLineSelect.value || 'a_plus_b';
                 steps = generateAddLineSteps(type);
+            } else if (currentMode === 'addangle') {
+                const type = addAngleSelect.value || 'a_plus_b';
+                steps = generateAddAngleSteps(type);
             }
             
-            descEl.innerHTML = "เลือกเนื้อหาและรูปแบบการเล่นเพื่อเริ่ม...";
+            setInitialDescription();
             renderAll(0, 0); updateButtons();
         }
 
